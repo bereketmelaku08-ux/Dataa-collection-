@@ -1,0 +1,6 @@
+{
+  "name": "ዳታ ሰብሳቢ",
+  "description": "Collect and cache web pages, articles, and reference packs over Wi-Fi so you can browse and read your saved data completely offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
