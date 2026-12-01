@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -52,9 +55,27 @@ jobs:
       - name: Build Debug APK
         run: gradle :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace
 
+      - name: Prepare APK file
+        run: cp app/build/outputs/apk/debug/app-debug.apk DataSebsabi.apk
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: data-sebsabi-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: DataSebsabi.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="latest"
+          TITLE="ዳታ ሰብሳቢ (DataSebsabi) APK"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" DataSebsabi.apk --clobber
+          else
+            gh release create "$TAG" DataSebsabi.apk \
+              --target "${{ github.sha }}" \
+              --title "$TITLE" \
+              --notes "በቀጥታ ስልክዎ ላይ ለመጫን ከስር ያለውን DataSebsabi.apk ያውርዱ።"
+          fi
